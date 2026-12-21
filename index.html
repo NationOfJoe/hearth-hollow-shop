@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth &amp; Hollow | Sample shop (demo)</title>
+<style>
+:root{--cream:#F7F1E8;--card:#FFFDF9;--ink:#2B2118;--muted:#6B5E52;--terra:#B5532F;--sage:#6E7F63;--line:#E3D8C8;--violet:#6738B8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.brand{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.brand{font-size:26px;cursor:pointer;letter-spacing:.01em}
+.brand span{color:var(--terra)}
+nav{display:flex;gap:24px;align-items:center}
+nav a{color:var(--ink);text-decoration:none;cursor:pointer;font-size:15px}
+.cartbtn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 18px;font-size:15px;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:32px 32px 380px}
+.hero{background:linear-gradient(120deg,#EAD9C3,#F3E7D5);border-radius:20px;padding:56px;margin-bottom:36px}
+.hero h1{font-size:44px;line-height:1.1;max-width:560px}
+.hero p{max-width:480px;color:var(--muted);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(43,33,24,.14)}.card{transition:transform .15s,box-shadow .15s}
+.card .info{padding:16px 18px}
+.card h3{font-size:18px}.price{color:var(--terra);font-weight:600}
+.art{height:230px;overflow:hidden}.art svg{display:block}
+.btn{background:var(--terra);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.two .art{height:420px;border-radius:20px}
+.row{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .art{height:64px;width:64px;border-radius:10px}
+.row .grow{flex:1}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input[type=text],input[type=email]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
+.steps{display:flex;gap:10px;margin:8px 0 20px;font-size:14px;color:var(--muted)}
+.steps b{color:var(--terra)}
+.total{display:flex;justify-content:space-between;padding:6px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.back{background:none;border:0;color:var(--muted);cursor:pointer;margin-bottom:16px;font-size:15px;padding:0}
+#modal{position:fixed;inset:0;background:rgba(43,33,24,.55);display:none;align-items:center;justify-content:center;z-index:20}
+#modal .dlg{background:var(--card);border-radius:20px;padding:36px;max-width:440px;text-align:center}
+#modal h2{font-size:28px;margin-bottom:8px}
+#demo{position:fixed;right:16px;bottom:16px;width:380px;max-height:360px;background:#0F0A1A;color:#F4F3FA;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.35);z-index:10;font-size:13px;display:flex;flex-direction:column}
+#demo.min{max-height:44px;overflow:hidden}
+#demo .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-weight:600;color:#C4A3EC}
+#demo .body{padding:0 16px 14px;overflow:auto}
+#demo button{background:#6738B8;color:#fff;border:0;border-radius:8px;padding:7px 10px;font-size:12px;cursor:pointer;margin:0 6px 6px 0}
+#demo button.ghost{background:#2a2142}
+#demo input{width:100%;padding:7px 9px;border-radius:6px;border:1px solid #3A2F5C;background:#1C1533;color:#fff;font-size:12px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11px;margin-left:6px}
+.live{background:#2d6a3e}.off{background:#7a5a12}
+#feed{margin-top:8px}
+#feed div{padding:4px 0;border-top:1px solid #2a2142}
+#feed .t{color:#9E8FBF}#feed .n{color:#C4A3EC;font-weight:600}#feed .bad{color:#ff9d9d}
+@media(max-width:800px){.two{grid-template-columns:1fr}main{padding:20px 16px 380px}header{padding:14px 16px}#demo{width:calc(100% - 32px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" onclick="go('home')">Hearth <span>&amp;</span> Hollow</div>
+  <nav><a onclick="go('home')">Shop</a><button class="cartbtn" onclick="go('cart')">Basket (<span id="count">0</span>)</button></nav>
+</header>
+<main id="view"></main>
+
+<div id="modal"><div class="dlg">
+  <h2>Before you go</h2>
+  <p>Free delivery on this order, today only.</p>
+  <button class="btn" onclick="offer(true)">Apply free delivery</button>
+  <button class="btn alt" onclick="offer(false)">No thanks</button>
+</div></div>
+
+<div id="demo">
+  <div class="bar" onclick="document.getElementById('demo').classList.toggle('min')"><span>Demo panel <span id="status" class="chip off">offline</span></span><span>show / hide</span></div>
+  <div class="body">
+    <label style="color:#9E8FBF;margin:0 0 4px">Snowplow collector URL (from your trial Console)</label>
+    <input id="collector" placeholder="https://xxxx.collector.snplow.net" spellcheck="false">
+    <div style="margin:8px 0">
+      <button onclick="saveCollector()">Save and reload</button>
+      <button class="ghost" onclick="simulateLeave()">Simulate leaving</button>
+      <button class="ghost" onclick="brokenEvent()">Send broken event</button>
+      <button class="ghost" onclick="document.getElementById('feed').innerHTML=''">Clear</button>
+    </div>
+    <div id="feed"></div>
+  </div>
+</div>
+
+<script>
+// ---------- configuration ----------
+var APP_ID = 'hearth-hollow-demo';
+var TRACKER_CDN = 'https://cdn.jsdelivr.net/npm/@snowplow/javascript-tracker@4/dist/sp.js';
+var CUR = 'GBP', DELIVERY = 4.95;
+var collector = '';
+try { collector = new URLSearchParams(location.search).get('collector') || localStorage.getItem('hh_collector') || ''; } catch (e) {}
+if (!collector) collector = 'Trial-uteov-qkbwg.collector.snplow.net';
+collector = collector.toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+var live = !!collector;
+
+// ---------- tracking helpers ----------
+function log(name, detail, bad) {
+  var d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + new Date().toLocaleTimeString('en-GB') + '</span> <span class="n' + (bad ? ' bad' : '') + '">' + name + '</span> ' + (detail || '');
+  var f = document.getElementById('feed');
+  f.insertBefore(d, f.firstChild);
+  while (f.children.length > 40) f.removeChild(f.lastChild);
+}
+var ECOM = /^track(ProductView|AddToCart|RemoveFromCart|CheckoutStep|Transaction|ProductListView|ProductListClick|Promo.*)$/;
+function sp() {
+  if (!(live && window.snowplow)) return;
+  var a = Array.prototype.slice.call(arguments);
+  if (ECOM.test(a[0])) a[0] += ':sp';
+  window.snowplow.apply(null, a);
+}
+function initTracker() {
+  if (!live) return;
+  (function (p, l, o, w, i, n, g) { if (!p[i]) { p.GlobalSnowplowNamespace = p.GlobalSnowplowNamespace || []; p.GlobalSnowplowNamespace.push(i); p[i] = function () { (p[i].q = p[i].q || []).push(arguments); }; p[i].q = p[i].q || []; n = l.createElement(o); g = l.getElementsByTagName(o)[0]; n.async = 1; n.src = w; g.parentNode.insertBefore(n, g); } }(window, document, 'script', TRACKER_CDN, 'snowplow'));
+  window.snowplow('newTracker', 'sp', 'https://' + collector, { appId: APP_ID, platform: 'web', cookieSameSite: 'Lax', contexts: { webPage: true } });
+  window.snowplow('addPlugin', 'https://cdn.jsdelivr.net/npm/@snowplow/browser-plugin-snowplow-ecommerce@4.10.2/dist/index.umd.min.js', ['snowplowEcommerceAccelerator', 'SnowplowEcommercePlugin']);
+  window.snowplow('enableActivityTracking', { minimumVisitLength: 10, heartbeatDelay: 10 });
+}
+function product(p, qty) {
+  return { id: p.id, name: p.name, brand: 'Hearth & Hollow', category: p.cat, price: p.price, quantity: qty, currency: CUR };
+}
+var quiet = false;
+function rerender() { quiet = true; try { go(view); } finally { quiet = false; } }
+function trackView(title) { if (quiet) return; sp('trackPageView', { title: title }); log('page_view', title); }
+function trackProduct(p) { if (quiet) return; sp('trackProductView', { id: p.id, name: p.name, brand: 'Hearth & Hollow', category: p.cat, price: p.price, currency: CUR }); log('product_view', p.name); }
+function trackAdd(p, qty) { sp('trackAddToCart', { products: [product(p, qty)], total_value: p.price * qty, currency: CUR }); log('add_to_cart', qty + ' x ' + p.name); }
+function trackRemove(p, qty) { sp('trackRemoveFromCart', { products: [product(p, qty)], total_value: p.price * qty, currency: CUR }); log('remove_from_cart', qty + ' x ' + p.name); }
+function trackStep(step, extra) { if (quiet) return; var d = Object.assign({ step: step }, extra); sp('trackCheckoutStep', d); log('checkout_step', 'step ' + step); }
+function trackStruct(action, label) { sp('trackStructEvent', { category: 'checkout', action: action, label: label }); log('struct: ' + action, label); }
+
+// ---------- data ----------
+var P = [
+  { id: 'HH-001', name: 'Ember soy candle', cat: 'candles', price: 18, kind: 'candle', c: '#D9A441' },
+  { id: 'HH-002', name: 'Hollow stoneware vase', cat: 'vases', price: 42, kind: 'vase', c: '#8FA38A' },
+  { id: 'HH-003', name: 'Hearth wool throw', cat: 'textiles', price: 79, kind: 'throw', c: '#C97B5A' },
+  { id: 'HH-004', name: 'Dusk table lamp', cat: 'lighting', price: 95, kind: 'lamp', c: '#E2B887' },
+  { id: 'HH-005', name: 'Glazed breakfast mug', cat: 'kitchen', price: 14, kind: 'mug', c: '#7C93A8' },
+  { id: 'HH-006', name: 'Oak wall shelf', cat: 'furniture', price: 120, kind: 'shelf', c: '#B58863' }
+];
+function scene(k, w1, w2, f1, f2, body) {
+  return ('<svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><defs>' +
+    '<radialGradient id="§w" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="' + w1 + '"/><stop offset="1" stop-color="' + w2 + '"/></radialGradient>' +
+    '<linearGradient id="§f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + f1 + '"/><stop offset="1" stop-color="' + f2 + '"/></linearGradient>' +
+    '<filter id="§b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>' +
+    '<pattern id="§p" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#000" stroke-opacity=".07" stroke-width="1"/></pattern>' +
+    '</defs><rect width="400" height="360" fill="url(#§w)"/><rect y="262" width="400" height="98" fill="url(#§f)"/><rect y="261" width="400" height="3" fill="#fff" opacity=".4"/>' +
+    body + '</svg>').replace(/§/g, k);
+}
+var SH = function (cx, rx) { return '<ellipse cx="' + cx + '" cy="272" rx="' + rx + '" ry="10" fill="#000" opacity=".28" filter="url(#§b)"/>'; };
+var ART = {
+  candle: function () {
+    return scene('c', '#F3E4C6', '#E2CBA2', '#DCC08F', '#C9A66F',
+      '<defs><linearGradient id="§g" x1="0" x2="1"><stop offset="0" stop-color="#F6CE7A"/><stop offset=".45" stop-color="#DB9D33"/><stop offset="1" stop-color="#F2C35F"/></linearGradient>' +
+      '<linearGradient id="§g2" x1="0" x2="1"><stop offset="0" stop-color="#A9BC9A"/><stop offset=".5" stop-color="#718A67"/><stop offset="1" stop-color="#9DB28F"/></linearGradient>' +
+      '<radialGradient id="§gl"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient></defs>' +
+      '<path d="M352 262C354 205 362 160 376 110M352 220C340 208 336 196 338 184M358 190C372 182 378 170 376 158M356 236C344 228 342 220 342 208" stroke="#8A6B3F" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="338" cy="184" rx="5" ry="12" fill="#B08A4A" transform="rotate(-20 338 184)"/><ellipse cx="376" cy="158" rx="5" ry="12" fill="#B08A4A" transform="rotate(20 376 158)"/><ellipse cx="376" cy="110" rx="6" ry="16" fill="#C49A5A"/>' +
+      SH(105, 48) + SH(200, 78) + SH(305, 38) +
+      '<rect x="70" y="195" width="68" height="75" rx="10" fill="url(#§g2)"/><ellipse cx="104" cy="196" rx="34" ry="6" fill="#E8DFC6"/><rect x="78" y="206" width="6" height="52" rx="3" fill="#fff" opacity=".3"/>' +
+      '<rect x="282" y="226" width="56" height="44" rx="6" fill="#3B2E26"/><ellipse cx="310" cy="227" rx="28" ry="5" fill="#5A483C"/>' +
+      '<circle cx="200" cy="108" r="60" fill="url(#§gl)"/>' +
+      '<rect x="140" y="140" width="120" height="130" rx="14" fill="url(#§g)"/><rect x="150" y="152" width="9" height="106" rx="4" fill="#fff" opacity=".38"/>' +
+      '<ellipse cx="200" cy="142" rx="60" ry="9" fill="#FAEBC8"/><ellipse cx="200" cy="142" rx="60" ry="9" fill="none" stroke="#C48A2B" stroke-width="1.5"/>' +
+      '<path d="M200 143V128" stroke="#33251C" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M200 84C216 104 216 122 200 129C184 122 184 104 200 84Z" fill="#FFD36B"/><path d="M200 102C208 112 208 122 200 126C192 122 192 112 200 102Z" fill="#FF9F43"/>' +
+      '<rect x="158" y="184" width="84" height="54" rx="4" fill="#FBF3E4"/><rect x="158" y="184" width="84" height="54" rx="4" fill="url(#§p)"/>' +
+      '<text x="200" y="208" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="3" fill="#5A3D22">EMBER</text><text x="200" y="224" text-anchor="middle" font-family="Georgia,serif" font-size="7" letter-spacing="2" fill="#8A6B3F">SOY CANDLE</text>');
+  },
+  vase: function () {
+    var dots = [[170, 215], [182, 240], [205, 228], [225, 250], [236, 214], [190, 196], [214, 200], [162, 238], [245, 238], [200, 252], [178, 262], [226, 190], [196, 170], [208, 150]].map(function (d) { return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="1.8" fill="#3F4F3A" opacity=".55"/>'; }).join('');
+    return scene('v', '#DCE5D4', '#BFCDB6', '#BFCCB5', '#A4B49A',
+      '<defs><linearGradient id="§g" x1="0" x2="1"><stop offset="0" stop-color="#B6C7AE"/><stop offset=".45" stop-color="#7F9576"/><stop offset="1" stop-color="#A6B89D"/></linearGradient></defs>' +
+      SH(200, 70) + SH(88, 44) +
+      '<path d="M190 118C178 72 150 44 126 20M200 118C200 70 206 40 212 8M210 118C226 80 256 58 284 40" stroke="#6B5438" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="126" cy="26" rx="8" ry="26" fill="#D9BE8A" transform="rotate(-28 126 26)"/><ellipse cx="212" cy="14" rx="9" ry="28" fill="#E6CFA0"/><ellipse cx="284" cy="44" rx="8" ry="24" fill="#CDAE74" transform="rotate(38 284 44)"/>' +
+      '<path d="M50 236Q90 284 130 236Z" fill="#F4EFE6"/><ellipse cx="90" cy="236" rx="40" ry="8" fill="#E5DDCC"/><ellipse cx="90" cy="262" rx="26" ry="5" fill="#CFC5B2"/>' +
+      '<path d="M166 120H234C231 152 227 162 244 192C268 228 262 262 240 268H160C138 262 132 228 156 192C173 162 169 152 166 120Z" fill="url(#§g)"/>' + dots +
+      '<ellipse cx="200" cy="120" rx="34" ry="8" fill="#47593F"/><ellipse cx="200" cy="120" rx="34" ry="8" fill="none" stroke="#C8D6C0" stroke-width="2"/>' +
+      '<path d="M160 205C148 228 152 255 168 262" stroke="#fff" stroke-width="7" stroke-opacity=".28" fill="none" stroke-linecap="round"/>');
+  },
+  throw: function () {
+    var fr = function (x, y0, y1) { var s = ''; for (var y = y0; y <= y1; y += 4) s += '<path d="M' + x + ' ' + y + 'h12" stroke="#EADBC4" stroke-width="2"/>'; return s; };
+    return scene('t', '#EFD3C0', '#DDB39B', '#D6A98D', '#BF8E73',
+      '<defs><linearGradient id="§s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>' + SH(200, 140) +
+      '<rect x="66" y="224" width="268" height="44" rx="7" fill="#E5D3BC"/><rect x="66" y="238" width="268" height="6" fill="#B9845F"/><rect x="66" y="250" width="268" height="6" fill="#B9845F"/>' + fr(334, 228, 264) +
+      '<rect x="78" y="186" width="244" height="42" rx="7" fill="#C77A58"/><rect x="78" y="198" width="244" height="5" fill="#9E5539"/><rect x="78" y="212" width="244" height="5" fill="#9E5539"/>' + fr(322, 190, 224) +
+      '<rect x="92" y="146" width="216" height="44" rx="7" fill="#F2E8D6"/><rect x="92" y="158" width="216" height="6" fill="#C77A58"/><rect x="92" y="172" width="216" height="6" fill="#C77A58"/>' + fr(308, 150, 186) +
+      '<rect x="66" y="224" width="268" height="44" rx="7" fill="url(#§s)"/><rect x="78" y="186" width="244" height="42" rx="7" fill="url(#§s)"/><rect x="92" y="146" width="216" height="44" rx="7" fill="url(#§s)"/>' +
+      '<rect x="66" y="224" width="268" height="44" rx="7" fill="url(#§p)"/><rect x="78" y="186" width="244" height="42" rx="7" fill="url(#§p)"/><rect x="92" y="146" width="216" height="44" rx="7" fill="url(#§p)"/>');
+  },
+  lamp: function () {
+    return scene('l', '#F1E4CF', '#DBC6A4', '#CDB28B', '#B6976B',
+      '<defs><radialGradient id="§gl"><stop offset="0" stop-color="#FFE7A6" stop-opacity=".85"/><stop offset="1" stop-color="#FFD58A" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="§sh" x1="0" x2="1"><stop offset="0" stop-color="#EAD3A8"/><stop offset=".5" stop-color="#FBEFD3"/><stop offset="1" stop-color="#E6CC9E"/></linearGradient>' +
+      '<linearGradient id="§ba" x1="0" x2="1"><stop offset="0" stop-color="#A65C3E"/><stop offset=".5" stop-color="#C77A58"/><stop offset="1" stop-color="#93513A"/></linearGradient></defs>' +
+      '<circle cx="200" cy="120" r="150" fill="url(#§gl)"/>' + SH(200, 62) + SH(310, 52) +
+      '<rect x="268" y="248" width="84" height="14" rx="2" fill="#2B2118"/><rect x="274" y="234" width="76" height="14" rx="2" fill="#6E7F63"/><rect x="270" y="220" width="80" height="14" rx="2" fill="#B5532F"/>' +
+      '<rect x="196" y="150" width="8" height="42" fill="#8A6B3F"/>' +
+      '<path d="M200 184C150 194 140 250 166 268H234C260 250 250 194 200 184Z" fill="url(#§ba)"/><path d="M168 214C160 232 164 252 176 260" stroke="#fff" stroke-width="6" stroke-opacity=".25" fill="none" stroke-linecap="round"/>' +
+      '<path d="M152 64H248L272 152H128Z" fill="url(#§sh)"/><path d="M152 64H248L272 152H128Z" fill="url(#§p)"/><ellipse cx="200" cy="64" rx="48" ry="6" fill="#F7E8C6"/><ellipse cx="200" cy="152" rx="72" ry="8" fill="#E1C892"/>');
+  },
+  mug: function () {
+    var dots = [[160, 200], [176, 232], [196, 214], [220, 244], [236, 206], [170, 252], [214, 192], [244, 232]].map(function (d) { return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="1.8" fill="#34495C" opacity=".5"/>'; }).join('');
+    return scene('m', '#DCE5EC', '#BDCBD8', '#B4C4D2', '#9BAEC0',
+      '<defs><linearGradient id="§g" x1="0" x2="1"><stop offset="0" stop-color="#A9BED0"/><stop offset=".45" stop-color="#6F889E"/><stop offset="1" stop-color="#9DB3C6"/></linearGradient></defs>' + SH(200, 100) +
+      '<circle cx="86" cy="258" r="22" fill="#C79B6C"/><circle cx="78" cy="252" r="3" fill="#6B4527"/><circle cx="94" cy="262" r="3" fill="#6B4527"/><circle cx="88" cy="270" r="2.5" fill="#6B4527"/><circle cx="96" cy="250" r="2.5" fill="#6B4527"/>' +
+      '<ellipse cx="204" cy="268" rx="98" ry="17" fill="#F5F0E8"/><ellipse cx="204" cy="266" rx="78" ry="11" fill="#E4DCCD"/>' +
+      '<path d="M254 186C304 180 304 246 252 246" stroke="#6F889E" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M254 186C300 182 300 244 252 244" stroke="#A9BED0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>' +
+      '<path d="M148 164H260V250C260 262 252 268 240 268H168C156 268 148 262 148 250Z" fill="url(#§g)"/>' + dots +
+      '<ellipse cx="204" cy="164" rx="56" ry="12" fill="#5B3A29"/><ellipse cx="204" cy="164" rx="56" ry="12" fill="none" stroke="#DCE6EE" stroke-width="3"/><ellipse cx="190" cy="162" rx="26" ry="4" fill="#8A5C3F" opacity=".6"/>' +
+      '<path d="M162 180V250" stroke="#fff" stroke-width="7" stroke-opacity=".3" stroke-linecap="round"/>' +
+      '<path d="M188 146C176 126 198 116 187 94M208 148C196 124 218 112 207 88M228 146C218 128 238 120 227 100" stroke="#fff" stroke-opacity=".7" stroke-width="4" fill="none" stroke-linecap="round"/>');
+  },
+  shelf: function () {
+    var grain = '<path d="M50 222C120 219 160 225 230 221S320 224 350 221M50 228C110 226 170 229 240 227S310 229 350 227" stroke="#8A6340" stroke-opacity=".5" stroke-width="1.2" fill="none"/>';
+    return scene('s', '#E3D0B8', '#CDB394', '#D2BA9C', '#CDB394',
+      '<defs><linearGradient id="§o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D2AC84"/><stop offset="1" stop-color="#A47A50"/></linearGradient>' +
+      '<linearGradient id="§v" x1="0" x2="1"><stop offset="0" stop-color="#A3B59B"/><stop offset="1" stop-color="#7B9272"/></linearGradient></defs>' +
+      '<rect x="258" y="36" width="92" height="74" fill="#2B2118"/><rect x="263" y="41" width="82" height="64" fill="#F6EEE0"/><circle cx="292" cy="76" r="18" fill="#C77A58"/><path d="M270 98Q304 52 338 98Z" fill="#6E7F63" opacity=".85"/>' +
+      '<rect x="40" y="236" width="320" height="16" fill="#000" opacity=".16" filter="url(#§b)"/>' +
+      '<rect x="86" y="236" width="7" height="42" rx="1" fill="#2B2118"/><rect x="306" y="236" width="7" height="42" rx="1" fill="#2B2118"/><path d="M86 278l-18-16M313 278l18-16" stroke="#2B2118" stroke-width="3"/>' +
+      '<rect x="40" y="214" width="320" height="22" rx="3" fill="url(#§o)"/>' + grain + '<rect x="40" y="214" width="320" height="3" fill="#fff" opacity=".35"/>' +
+      '<rect x="66" y="196" width="76" height="18" fill="#2B2118"/><rect x="70" y="180" width="68" height="16" fill="#B5532F"/><rect x="64" y="164" width="72" height="16" fill="#6E7F63"/><rect x="72" y="150" width="62" height="14" fill="#E7D5BF"/><rect x="70" y="198" width="60" height="2" fill="#F6EEE0" opacity=".6"/>' +
+      '<path d="M236 156C226 130 212 118 200 112M238 156C242 128 252 112 264 104M236 156C232 134 226 116 224 96" stroke="#4F6A46" stroke-width="3" fill="none"/>' +
+      '<ellipse cx="206" cy="114" rx="8" ry="18" fill="#5F7A55" transform="rotate(-50 206 114)"/><ellipse cx="264" cy="106" rx="8" ry="18" fill="#5F7A55" transform="rotate(48 264 106)"/><ellipse cx="224" cy="98" rx="8" ry="18" fill="#6F8D63"/>' +
+      '<path d="M212 154H262L258 214H216Z" fill="#E7D5BF"/><rect x="212" y="154" width="50" height="6" fill="#D6C2A6"/>' +
+      '<path d="M300 182H326C330 196 336 206 330 214H296C290 206 296 196 300 182Z" fill="url(#§v)"/><path d="M313 182V158" stroke="#6B5438" stroke-width="2.5"/><circle cx="313" cy="154" r="6" fill="#D9BE8A"/>');
+  }
+};
+function art(p) { return '<div class="art" style="background:' + p.c + '">' + ART[p.kind]() + '</div>'; }
+function money(n) { return '£' + n.toFixed(2); }
+function find(id) { return P.filter(function (p) { return p.id === id; })[0]; }
+
+// ---------- state and views ----------
+var cart = {}, view = 'home', freeDelivery = false, exitShown = false, customer = { email: 'demo.shopper@hearthandhollow.test', name: 'Demo Shopper' };
+function lines() { return Object.keys(cart).map(function (id) { return { p: find(id), q: cart[id] }; }); }
+function subtotal() { return lines().reduce(function (s, l) { return s + l.p.price * l.q; }, 0); }
+function delivery() { return freeDelivery || subtotal() === 0 ? 0 : DELIVERY; }
+function updateCount() { document.getElementById('count').textContent = lines().reduce(function (s, l) { return s + l.q; }, 0); }
+var V = document.getElementById('view');
+
+function go(name, arg) {
+  view = name; window.scrollTo(0, 0);
+  if (name === 'home') {
+    V.innerHTML = '<div class="hero"><h1>Warm, honest things for the home.</h1><p>Sample shop for the Snowplow demo. Nothing here is real and no payment is taken.</p></div><div class="grid">' +
+      P.map(function (p) { return '<div class="card" onclick="go(\'product\',\'' + p.id + '\')">' + art(p) + '<div class="info"><h3>' + p.name + '</h3><div class="price">' + money(p.price) + '</div></div></div>'; }).join('') + '</div>';
+    trackView('Home');
+  } else if (name === 'product') {
+    var p = find(arg);
+    V.innerHTML = '<button class="back" onclick="go(\'home\')">&larr; Back to shop</button><div class="two">' + art(p) + '<div><h1>' + p.name + '</h1><p class="price" style="font-size:24px">' + money(p.price) + '</p><p style="color:var(--muted)">Made to last, designed to be lived with. Free returns within 30 days.</p><button class="btn" onclick="addToCart(\'' + p.id + '\')">Add to basket</button></div></div>';
+    trackView('Product: ' + p.name); trackProduct(p);
+  } else if (name === 'cart') {
+    var ls = lines();
+    V.innerHTML = '<h1>Your basket</h1>' + (ls.length ? ls.map(function (l) {
+      return '<div class="row">' + art(l.p) + '<div class="grow"><b>' + l.p.name + '</b><div class="price">' + money(l.p.price) + '</div></div><div class="qty"><button onclick="change(\'' + l.p.id + '\',-1)">-</button> ' + l.q + ' <button onclick="change(\'' + l.p.id + '\',1)">+</button></div></div>';
+    }).join('') + '<div class="box"><div class="total"><span>Subtotal</span><b>' + money(subtotal()) + '</b></div><button class="btn" onclick="go(\'checkout1\')">Checkout</button></div>' : '<p>Your basket is empty.</p><button class="btn" onclick="go(\'home\')">Keep shopping</button>');
+    trackView('Basket');
+  } else if (name === 'checkout1') {
+    V.innerHTML = '<h1>Checkout</h1><div class="steps"><b>1 Details</b> &middot; 2 Payment &middot; 3 Done</div>' + summary() + '<div class="box"><label>Name</label><input type="text" id="cname" value="' + customer.name + '"><label>Email (test address)</label><input type="email" id="cemail" value="' + customer.email + '"><br><br><button class="btn" onclick="toPayment()">Continue to payment</button></div>';
+    trackView('Checkout: details'); trackStep(1, { account_type: 'guest checkout' });
+  } else if (name === 'checkout2') {
+    V.innerHTML = '<h1>Checkout</h1><div class="steps">1 Details &middot; <b>2 Payment</b> &middot; 3 Done</div>' + summary() + '<div class="box"><label><input type="radio" name="pm" checked> Card (demo, no card details taken)</label><label><input type="radio" name="pm"> PayPal (demo)</label><br><button class="btn" onclick="placeOrder()">Place order ' + money(subtotal() + delivery()) + '</button></div>';
+    trackView('Checkout: payment'); trackStep(2, { payment_method: 'credit card', delivery_method: freeDelivery ? 'free' : 'standard' });
+  } else if (name === 'done') {
+    V.innerHTML = '<h1>Thank you, order placed</h1><div class="box"><p>Order ID</p><h2 class="mono">' + arg + '</h2><p style="color:var(--muted)">Use this ID to find the order in BigQuery during the demo.</p><button class="btn" onclick="go(\'home\')">Start again</button></div>';
+    trackView('Order confirmation');
+  }
+}
+function summary() {
+  return '<div class="box">' + lines().map(function (l) { return '<div class="total"><span>' + l.q + ' x ' + l.p.name + '</span><span>' + money(l.p.price * l.q) + '</span></div>'; }).join('') + '<div class="total"><span>Delivery</span><span>' + (delivery() ? money(delivery()) : 'Free') + '</span></div><div class="total"><b>Total</b><b>' + money(subtotal() + delivery()) + '</b></div></div>';
+}
+function addToCart(id) { var p = find(id); cart[id] = (cart[id] || 0) + 1; updateCount(); trackAdd(p, 1); go('cart'); }
+function change(id, d) {
+  var p = find(id); cart[id] += d;
+  if (d > 0) trackAdd(p, 1); else trackRemove(p, 1);
+  if (cart[id] <= 0) delete cart[id];
+  updateCount(); rerender();
+}
+function toPayment() {
+  customer.name = document.getElementById('cname').value; customer.email = document.getElementById('cemail').value;
+  sp('setUserId', customer.email); log('set_user_id', customer.email);
+  go('checkout2');
+}
+function placeOrder() {
+  var id = 'HH-' + Date.now().toString(36).toUpperCase();
+  var ls = lines(), total = subtotal() + delivery();
+  sp('trackTransaction', { transaction_id: id, revenue: total, currency: CUR, payment_method: 'credit card', total_quantity: ls.reduce(function (s, l) { return s + l.q; }, 0), shipping: delivery(), products: ls.map(function (l) { return product(l.p, l.q); }) });
+  log('transaction', id + ' ' + money(total));
+  cart = {}; freeDelivery = false; exitShown = false; updateCount(); go('done', id);
+}
+
+// ---------- exit intent ----------
+function inCheckout() { return view === 'cart' || view === 'checkout1' || view === 'checkout2'; }
+function showExit() {
+  if (exitShown) return; exitShown = true;
+  document.getElementById('modal').style.display = 'flex';
+  trackStruct('exit_intent_offer_shown', view);
+}
+function simulateLeave() {
+  if (!inCheckout()) { log('demo', 'Go to basket or checkout first', true); return; }
+  exitShown = false; showExit();
+}
+function offer(accept) {
+  document.getElementById('modal').style.display = 'none';
+  trackStruct(accept ? 'offer_accepted' : 'offer_dismissed', 'free_delivery');
+  if (accept) { freeDelivery = true; rerender(); }
+}
+document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0 && inCheckout()) showExit(); });
+
+// ---------- demo helpers ----------
+function brokenEvent() {
+  // price and quantity are text, so this should fail validation and land in failed events
+  sp('trackAddToCart', { products: [{ id: 'HH-BROKEN', name: 'Broken release test', brand: 'Hearth & Hollow', category: 'test', price: 'free', quantity: 'many', currency: CUR }], total_value: 'free', currency: CUR });
+  log('add_to_cart (BROKEN)', 'price sent as text, expect a failed event', true);
+}
+function saveCollector() {
+  var v = document.getElementById('collector').value.trim();
+  try { localStorage.setItem('hh_collector', v); } catch (e) {}
+  location.href = location.pathname + (v ? '?collector=' + encodeURIComponent(v) : '');
+}
+document.getElementById('collector').value = collector;
+var st = document.getElementById('status'); st.textContent = live ? 'live: ' + collector : 'offline, events shown here only'; st.className = 'chip ' + (live ? 'live' : 'off');
+initTracker(); go('home');
+</script>
+</body>
+</html>
