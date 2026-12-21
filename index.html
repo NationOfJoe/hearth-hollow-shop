@@ -318,6 +318,9 @@ function brokenEvent() {
   // price and quantity are text, so this should fail validation and land in failed events
   sp('trackAddToCart', { products: [{ id: 'HH-BROKEN', name: 'Broken release test', brand: 'Hearth & Hollow', category: 'test', price: 'free', quantity: 'many', currency: CUR }], total_value: 'free', currency: CUR });
   log('add_to_cart (BROKEN)', 'price sent as text, expect a failed event', true);
+  // second broken event: a schema that was never registered, so the pipeline cannot validate it
+  sp('trackSelfDescribingEvent', { event: { schema: 'iglu:com.hearthhollow/release_check/jsonschema/1-0-0', data: { build: 'v2.4.1-bad', note: 'schema not registered' } } });
+  log('release_check (BROKEN)', 'unregistered schema, expect a failed event', true);
 }
 function saveCollector() {
   var v = document.getElementById('collector').value.trim();
